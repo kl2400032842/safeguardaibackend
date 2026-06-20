@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: deviceguard
+      POSTGRES_PASSWORD: deviceguard
+      POSTGRES_DB: deviceguard
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+  backend:
+    build: .
+    depends_on:
+      - postgres
+      - redis
+    environment:
+      DATABASE_URL: postgresql+psycopg2://deviceguard:deviceguard@postgres:5432/deviceguard
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET_KEY: replace-this-in-production
+      AI_ENGINE_URL: http://host.docker.internal:8000
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres_data:
